@@ -4,7 +4,7 @@
 portal_config <- list(
   resource_name = "Plant ITS metabarcoding database",
   version_note = "MCPlantITS1.1 / MCPlantITS2.1",
-  hosted_shiny_url = "https://sbresnahan.shinyapps.io/metacleaner-db/",
+  hosted_shiny_url = "https://seantbresnahan.shinyapps.io/metacleaner-db/",
   artifacts = list(
     list(label = "ITS1 raw reference FASTA", version = "", url = "", sha256 = ""),
     list(label = "ITS2 raw reference FASTA", version = "", url = "", sha256 = ""),
