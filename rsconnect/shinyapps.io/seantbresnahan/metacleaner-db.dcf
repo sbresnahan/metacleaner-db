@@ -1,0 +1,10 @@
+name: metacleaner-db
+title:
+username: seantbresnahan
+account: seantbresnahan
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 18631573
+bundleId: 12935600
+url: https://seantbresnahan.shinyapps.io/metacleaner-db/
+version: 1
