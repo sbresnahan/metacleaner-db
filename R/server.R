@@ -19,8 +19,12 @@ make_portal_server <- function(bundle, config) {
       query = input$audit_query %or% "", markers = input$markers %or% character(),
       status = input$audit_status %or% "All", reasons = input$reasons %or% character(),
       genus = input$genus %or% ""))
+    barcode_order_by <- shiny::reactive({
+      o <- input$barcode_order %or% "decision_first"
+      if (identical(o, "decision_first")) c("status", "barcode_id") else unique(c(o, "barcode_id"))
+    })
     barcode_page_data <- shiny::reactive(page_table(audit_rows(), input$barcode_page %or% 1,
-      as.integer(input$page_size %or% 25), unique(c(input$barcode_order %or% "barcode_id", "barcode_id"))))
+      as.integer(input$page_size %or% 25), barcode_order_by()))
     shiny::observeEvent(barcode_page_data()$rows$barcode_id, {
       ids <- barcode_page_data()$rows$barcode_id
       current <- shiny::isolate(input$selected_barcode)
@@ -55,7 +59,14 @@ make_portal_server <- function(bundle, config) {
     delta_page <- shiny::reactive(page_table(delta_rows(), input$delta_page %or% 1, 50, character()))
     transition_page <- shiny::reactive(page_table(transition_rows(), input$transition_page %or% 1, 50, character()))
     count_label <- function(p, unit) paste(format(p$total, big.mark = ","), unit, "· page", p$page, "of", p$pages)
-    output$audit_count <- shiny::renderText(count_label(barcode_page_data(), "matching records"))
+    output$audit_count <- shiny::renderText({
+      d <- audit_rows()
+      p <- barcode_page_data()
+      paste0(format(p$total, big.mark = ","), " matching records · ",
+        format(sum(d$status == "Retained"), big.mark = ","), " kept · ",
+        format(sum(d$status == "Quarantined"), big.mark = ","), " removed · page ",
+        p$page, " of ", p$pages)
+    })
     output$genus_count <- shiny::renderText(count_label(genus_page_data(), "matching genus and DNA-region rows"))
     output$read_count <- shiny::renderText(count_label(assignment_page(), "matching results"))
     output$delta_count <- shiny::renderText(count_label(delta_page(), "matching comparisons"))

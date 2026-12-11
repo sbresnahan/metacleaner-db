@@ -74,7 +74,9 @@ portal_ui <- function(bundle, config) {
         ),
         shiny::textOutput("audit_count"),
         shiny::fluidRow(
-          shiny::column(4, shiny::selectInput("barcode_order", "Sort by", c("Sequence ID" = "barcode_id", "Genus" = "genus", "DNA region" = "marker"))),
+          shiny::column(4, shiny::selectInput("barcode_order", "Sort by",
+            c("Record decision (removed first)" = "decision_first", "Sequence ID" = "barcode_id",
+              "Genus" = "genus", "DNA region" = "marker"), selected = "decision_first")),
           shiny::column(4, shiny::numericInput("barcode_page", "Page", 1, min = 1, step = 1)),
           shiny::column(4, shiny::selectInput("page_size", "Rows per page", c(25, 50, 100), 25))
         ),
