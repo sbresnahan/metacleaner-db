@@ -10,14 +10,14 @@ make_portal_server <- function(bundle, config) {
       shiny::updateTextInput(session, "audit_query", value = "")
       shiny::updateCheckboxGroupInput(session, "markers", selected = c("ITS1", "ITS2"))
       shiny::updateSelectizeInput(session, "genus", selected = "")
-      shiny::updateSelectInput(session, "audit_status", selected = "Retained")
+      shiny::updateSelectInput(session, "audit_status", selected = "All")
       shiny::updateCheckboxGroupInput(session, "reasons", selected = names(REASONS))
       shiny::updateNumericInput(session, "barcode_page", value = 1)
     })
     # Independent per-view controls. Nothing in Search silently filters Browse.
     audit_rows <- shiny::reactive(filter_barcodes(barcodes,
       query = input$audit_query %or% "", markers = input$markers %or% character(),
-      status = input$audit_status %or% "Retained", reasons = input$reasons %or% character(),
+      status = input$audit_status %or% "All", reasons = input$reasons %or% character(),
       genus = input$genus %or% ""))
     barcode_page_data <- shiny::reactive(page_table(audit_rows(), input$barcode_page %or% 1,
       as.integer(input$page_size %or% 25), unique(c(input$barcode_order %or% "barcode_id", "barcode_id"))))

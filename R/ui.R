@@ -59,12 +59,12 @@ portal_ui <- function(bundle, config) {
       ),
       shiny::tabPanel("Search sequences",
         shiny::h2("Find a reference record"),
-        shiny::p("Search plant names or sequence IDs. This searches record information, not DNA alignments."),
+        shiny::p("Search plant names or sequence IDs. This searches record information, not DNA alignments. Results include records that were removed from the databases; the Record decision column explains each removal."),
         shiny::div(class = "filter-panel",
           shiny::fluidRow(
             shiny::column(6, shiny::textInput("audit_query", "Plant name or sequence ID", "", placeholder = "For example: Quercus")),
             shiny::column(3, shiny::checkboxGroupInput("markers", "DNA region", c("ITS1", "ITS2"), c("ITS1", "ITS2"), inline = TRUE)),
-            shiny::column(3, shiny::selectInput("audit_status", "Records", c("Kept" = "Retained", "Removed" = "Quarantined", "All" = "All")))
+            shiny::column(3, shiny::selectInput("audit_status", "Records", c("All" = "All", "Kept" = "Retained", "Removed" = "Quarantined"), selected = "All"))
           ),
           shiny::tags$details(shiny::tags$summary("More filters"),
             shiny::selectizeInput("genus", "Exact genus", c("All genera" = ""), options = list(placeholder = "Type a genus")),
