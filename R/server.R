@@ -15,16 +15,32 @@ make_portal_server <- function(bundle, config) {
       shiny::updateNumericInput(session, "barcode_page", value = 1)
     })
     # Independent per-view controls. Nothing in Search silently filters Browse.
+    # Column-click sorting: the browser sends the visible column label and
+    # direction; the server sorts the entire filtered result set. A click on a
+    # column header takes precedence over the "Sort by" dropdown until the
+    # dropdown itself is changed.
+    column_sort <- shiny::reactiveValues(barcode = NULL)
+    shiny::observeEvent(input$barcode_table_sort, {
+      s <- input$barcode_table_sort
+      if (is.list(s) && !is.null(s$column)) {
+        column_sort$barcode <- list(column = s$column, dir = s$dir)
+        shiny::updateNumericInput(session, "barcode_page", value = 1)
+      }
+    })
+    shiny::observeEvent(input$barcode_order, column_sort$barcode <- NULL)
     audit_rows <- shiny::reactive(filter_barcodes(barcodes,
       query = input$audit_query %or% "", markers = input$markers %or% character(),
       status = input$audit_status %or% "All", reasons = input$reasons %or% character(),
       genus = input$genus %or% ""))
+    barcode_sorted <- shiny::reactive(
+      apply_server_sort(audit_rows(), "barcode_table", column_sort$barcode))
     barcode_order_by <- shiny::reactive({
       o <- input$barcode_order %or% "decision_first"
       if (identical(o, "decision_first")) c("status", "barcode_id") else unique(c(o, "barcode_id"))
     })
-    barcode_page_data <- shiny::reactive(page_table(audit_rows(), input$barcode_page %or% 1,
-      as.integer(input$page_size %or% 25), barcode_order_by()))
+    barcode_page_data <- shiny::reactive(page_table(barcode_sorted(), input$barcode_page %or% 1,
+      as.integer(input$page_size %or% 25),
+      if (is.null(column_sort$barcode)) barcode_order_by() else character()))
     shiny::observeEvent(barcode_page_data()$rows$barcode_id, {
       ids <- barcode_page_data()$rows$barcode_id
       current <- shiny::isolate(input$selected_barcode)
@@ -38,7 +54,11 @@ make_portal_server <- function(bundle, config) {
       d <- d[literal_match(genus, input$genus_query %or% "")]
       genus_summary(d)
     })
-    genus_page_data <- shiny::reactive(page_table(genus_rows(), input$genus_page %or% 1, 50, character()))
+    genus_sorted <- shiny::reactive(
+      apply_server_sort(genus_rows(), "genus_table", input$genus_table_sort))
+    genus_page_data <- shiny::reactive(page_table(genus_sorted(), input$genus_page %or% 1, 50, character()))
+    shiny::observeEvent(input$genus_table_sort,
+      shiny::updateNumericInput(session, "genus_page", value = 1))
     selected_datasets <- shiny::reactive(intersect(input$datasets %or% character(), all_datasets))
     # Match the words visitors see, including "No assignment"; keep original cells.
     assignment_rows <- shiny::reactive({
@@ -55,9 +75,21 @@ make_portal_server <- function(bundle, config) {
       d[literal_match(public_assignment(from), input$transition_query %or% "") |
           literal_match(public_assignment(to), input$transition_query %or% "")]
     })
-    assignment_page <- shiny::reactive(page_table(assignment_rows(), input$read_page %or% 1, 50, character()))
-    delta_page <- shiny::reactive(page_table(delta_rows(), input$delta_page %or% 1, 50, character()))
-    transition_page <- shiny::reactive(page_table(transition_rows(), input$transition_page %or% 1, 50, character()))
+    assignment_sorted <- shiny::reactive(
+      apply_server_sort(assignment_rows(), "assignment_table", input$assignment_table_sort))
+    delta_sorted <- shiny::reactive(
+      apply_server_sort(delta_rows(), "delta_table", input$delta_table_sort))
+    transition_sorted <- shiny::reactive(
+      apply_server_sort(transition_rows(), "transition_table", input$transition_table_sort))
+    assignment_page <- shiny::reactive(page_table(assignment_sorted(), input$read_page %or% 1, 50, character()))
+    delta_page <- shiny::reactive(page_table(delta_sorted(), input$delta_page %or% 1, 50, character()))
+    transition_page <- shiny::reactive(page_table(transition_sorted(), input$transition_page %or% 1, 50, character()))
+    shiny::observeEvent(input$assignment_table_sort,
+      shiny::updateNumericInput(session, "read_page", value = 1))
+    shiny::observeEvent(input$delta_table_sort,
+      shiny::updateNumericInput(session, "delta_page", value = 1))
+    shiny::observeEvent(input$transition_table_sort,
+      shiny::updateNumericInput(session, "transition_page", value = 1))
     count_label <- function(p, unit) paste(format(p$total, big.mark = ","), unit, "· page", p$page, "of", p$pages)
     output$audit_count <- shiny::renderText({
       d <- audit_rows()

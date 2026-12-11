@@ -113,8 +113,64 @@ decision_summary <- function(x, unit = c("Original records", "Genera")) {
   d[]
 }
 
-page_table <- function(x, page = 1, per_page = 25, order_by = "barcode_id") {
-  d <- data.table::copy(x)
+# Server-side column sorting -------------------------------------------------
+# Visible column label -> data column for each paginated table. Labels must
+# match the names public_table() assigns, since the browser sends labels.
+SORTABLE_COLUMNS <- list(
+  barcode_table = c("Sequence ID" = "barcode_id", "DNA region" = "marker",
+    "Genus" = "genus", "Plant name" = "species", "Included in database" = "status",
+    "Record decision" = "reason_display"),
+  genus_table = c("Genus" = "genus", "DNA region" = "marker",
+    "Matching records" = "barcodes", "Kept records" = "retained",
+    "Removed records" = "quarantined",
+    "Kept selected reference records" = "retained_representative_flag",
+    "Removed records (%)" = "quarantine_pct"),
+  assignment_table = c("Dataset" = "dataset", "DNA region" = "marker",
+    "Database step" = "stage", "Plant or result" = "assignment",
+    "Result" = "outcome", "Reads" = "reads", "All dataset reads (%)" = "pct_all_reads"),
+  delta_table = c("Dataset" = "dataset", "DNA region" = "marker",
+    "Plant or result" = "assignment", "Result" = "outcome",
+    "All dataset reads" = "total_reads", "Original reads" = "raw_reads",
+    "Curated reads" = "cleaned_reads", "Read difference" = "delta_reads",
+    "Original reads (%)" = "raw_pct", "Curated reads (%)" = "cleaned_pct",
+    "Difference (percentage points)" = "delta_percentage_points"),
+  transition_table = c("Dataset" = "dataset", "DNA region" = "marker",
+    "Comparison" = "comparison", "Starting step" = "from_stage",
+    "Ending step" = "to_stage", "Before" = "from", "After" = "to",
+    "Reads" = "reads", "Change" = "change", "All dataset reads (%)" = "pct_all_reads")
+)
+
+# Sort key in the words the visitor sees, so displayed values and sort order agree.
+public_sort_key <- function(column, values) {
+  if (column == "dataset") return(public_dataset(values))
+  if (column %in% c("stage", "from_stage", "to_stage"))
+    return(unname(STAGES[as.character(values)]))
+  if (column %in% c("assignment", "from", "to")) return(public_assignment(values))
+  if (column %in% c("outcome", "change")) return(public_outcome(values))
+  if (column == "status") return(ifelse(values == "Retained", "Kept", "Removed"))
+  values
+}
+
+# Sort a full filtered table by a clicked column label. spec is a list with
+# $column (visible label) and $dir ("asc" or "desc"); NULL or unknown labels
+# leave the table's default order untouched.
+apply_server_sort <- function(d, table_id, spec) {
+  mapping <- SORTABLE_COLUMNS[[table_id]]
+  if (is.null(mapping) || is.null(spec) || !is.list(spec) ||
+      is.null(spec$column) || !spec$column %in% names(mapping)) return(d)
+  column <- unname(mapping[spec$column])
+  if (!column %in% names(d)) return(d)
+  key <- public_sort_key(column, d[[column]])
+  numeric <- !is.character(key)
+  if (!numeric) key <- tolower(as.character(key))
+  d$.sort_key <- key
+  descending <- identical(spec$dir, "desc")
+  data.table::setorderv(d, ".sort_key", if (descending) -1L else 1L, na.last = TRUE)
+  d[, .sort_key := NULL]
+  d[]
+}
+
+page_table <- function(x, page = 1, per_page = 25, order_by = "barcode_id") {  d <- data.table::copy(x)
   if (nrow(d) && length(order_by)) data.table::setorderv(d, intersect(order_by, names(d)))
   per_page <- suppressWarnings(as.integer(per_page[1]))
   if (is.na(per_page) || per_page < 1L) per_page <- 25L

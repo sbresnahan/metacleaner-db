@@ -1,10 +1,19 @@
-/* Client-side column sorting for Shiny-rendered tables in .table-scroll blocks.
+/* Column sorting for Shiny-rendered tables in .table-scroll blocks.
  * Dependency-free; uses event delegation on document, so it needs no per-table
- * initialisation and keeps working after Shiny replaces table HTML. */
+ * initialisation and keeps working after Shiny replaces table HTML.
+ *
+ * Two modes:
+ *  - Tables whose .table-scroll wrapper carries a data-sort-id attribute are
+ *    "server-sort" tables (they can span many pages). Clicking a header sends
+ *    {column, dir} to Shiny via Shiny.setInputValue(<id>_sort, ...); the server
+ *    sorts the ENTIRE filtered result set and re-renders the page.
+ *  - All other tables are sorted client-side, within the rendered rows only.
+ * Sorted-column indicators (aria-sort) are re-applied after re-renders. */
 (function () {
   "use strict";
 
   var NUMERIC = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+  var lastSorts = {};
 
   function cell_text(cell) {
     return ((cell && cell.textContent) || "").trim();
@@ -26,6 +35,24 @@
     Array.prototype.forEach.call(header_cells(table), function (cell) {
       if (cell !== keep) cell.removeAttribute("aria-sort");
     });
+  }
+
+  function sort_wrapper_id(table) {
+    var wrap = table.closest(".table-scroll");
+    return wrap && wrap.hasAttribute("data-sort-id")
+      ? wrap.getAttribute("data-sort-id") : null;
+  }
+
+  function server_sort(table, th, wrapId) {
+    var ascending = th.getAttribute("aria-sort") !== "ascending";
+    var dir = ascending ? "ascending" : "descending";
+    clear_indicators(table, th);
+    th.setAttribute("aria-sort", dir);
+    lastSorts[wrapId] = { text: cell_text(th), dir: dir };
+    if (window.Shiny && typeof Shiny.setInputValue === "function") {
+      Shiny.setInputValue(wrapId + "_sort",
+        { column: cell_text(th), dir: ascending ? "asc" : "desc", nonce: Date.now() });
+    }
   }
 
   function sort_table(table, th) {
@@ -80,6 +107,37 @@
     if (!th) return;
     var table = th.closest("table");
     if (!table || !table.closest(".table-scroll")) return;
-    sort_table(table, th);
+    var wrapId = sort_wrapper_id(table);
+    if (wrapId) {
+      server_sort(table, th, wrapId);
+    } else {
+      sort_table(table, th);
+    }
   });
+
+  // Re-apply the sorted-column indicator after Shiny re-renders a server-sort
+  // table (page changes, filter changes and sorting itself all re-render it).
+  if (typeof MutationObserver === "function") {
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        Array.prototype.forEach.call(mutation.addedNodes, function (node) {
+          if (!node || node.nodeType !== 1) return;
+          var table = node.matches && node.matches("table") ? node
+            : node.querySelector ? node.querySelector("table") : null;
+          if (!table) return;
+          var wrapId = sort_wrapper_id(table);
+          var last = wrapId && lastSorts[wrapId];
+          if (!last) return;
+          var th = header_cells(table).filter(function (cell) {
+            return cell_text(cell) === last.text;
+          })[0];
+          if (th) {
+            clear_indicators(table, th);
+            th.setAttribute("aria-sort", last.dir);
+          }
+        });
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
 })();

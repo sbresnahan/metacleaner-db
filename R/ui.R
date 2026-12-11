@@ -1,5 +1,9 @@
 portal_ui <- function(bundle, config) {
-  scroll_table <- function(id) shiny::div(class = "table-scroll", shiny::tableOutput(id))
+  scroll_table <- function(id, server_sort = FALSE) {
+    shiny::tags$div(class = paste("table-scroll", if (server_sort) "server-sort"),
+      `data-sort-id` = if (server_sort) id else NULL,
+      shiny::tableOutput(id))
+  }
   shiny::fluidPage(
     shiny::tags$head(
       shiny::tags$title("Plant ITS metabarcoding database"),
@@ -80,7 +84,7 @@ portal_ui <- function(bundle, config) {
           shiny::column(4, shiny::numericInput("barcode_page", "Page", 1, min = 1, step = 1)),
           shiny::column(4, shiny::selectInput("page_size", "Rows per page", c(25, 50, 100), 25))
         ),
-        scroll_table("barcode_table"),
+        scroll_table("barcode_table", server_sort = TRUE),
         shiny::downloadButton("download_barcodes", "Download matching records (TSV)"),
         shiny::tags$details(shiny::tags$summary("Record details"),
           shiny::selectInput("selected_barcode", "Sequence ID on this page", c("No selection" = "")),
@@ -98,7 +102,7 @@ portal_ui <- function(bundle, config) {
         shiny::helpText("The 20 largest matching genera, shown separately for each DNA region."),
         shiny::plotOutput("genus_distribution", height = "280px"),
         shiny::numericInput("genus_page", "Page (50 rows)", 1, min = 1, step = 1),
-        shiny::textOutput("genus_count"), scroll_table("genus_table"),
+        shiny::textOutput("genus_count"), scroll_table("genus_table", server_sort = TRUE),
         shiny::downloadButton("download_genera", "Download matching genera (TSV)")
       ),
       shiny::tabPanel("Database overview",
@@ -148,13 +152,13 @@ portal_ui <- function(bundle, config) {
         shiny::checkboxGroupInput("read_stages", "Steps in the table", choices = stats::setNames(names(STAGES), unname(STAGES)),
           selected = c("D0", "D4"), inline = TRUE),
         shiny::numericInput("read_page", "Page (50 rows)", 1, min = 1, step = 1),
-        shiny::textOutput("read_count"), scroll_table("assignment_table"),
+        shiny::textOutput("read_count"), scroll_table("assignment_table", server_sort = TRUE),
         shiny::downloadButton("download_assignments", "Download matching assignments (TSV)"),
         shiny::h3("Original and curated databases"),
         shiny::plotOutput("raw_cleaned_plot", height = "820px"),
         shiny::helpText("Up to 10 plant genera per dataset, ranked by combined original and curated read counts. The search applies to this comparison; percentages still use all dataset reads."),
         shiny::numericInput("delta_page", "Comparison page (50 rows)", 1, min = 1, step = 1),
-        shiny::textOutput("delta_count"), scroll_table("delta_table"),
+        shiny::textOutput("delta_count"), scroll_table("delta_table", server_sort = TRUE),
         shiny::downloadButton("download_delta", "Download matching before-and-after counts (TSV)"),
         shiny::h3("How assignments change"),
         shiny::div(class = "filter-panel",
@@ -167,7 +171,7 @@ portal_ui <- function(bundle, config) {
         shiny::plotOutput("transition_plot", height = "900px"),
         shiny::helpText("Percentages use all dataset reads, even when only some changes are shown."),
         shiny::numericInput("transition_page", "Changes page (50 rows)", 1, min = 1, step = 1),
-        shiny::textOutput("transition_count"), scroll_table("transition_table"),
+        shiny::textOutput("transition_count"), scroll_table("transition_table", server_sort = TRUE),
         shiny::downloadButton("download_transitions", "Download matching changes (TSV)")
       ),
       shiny::tabPanel("Citations",
