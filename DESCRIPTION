@@ -1,0 +1,11 @@
+Title: Plant ITS Metabarcoding Database Portal
+Version: 1.0.0
+Description: Local R Shiny portal for MCPlantITS1.1 and MCPlantITS2.1 reference
+    downloads, plant-name and sequence-ID metadata search, genus browsing,
+    database summaries and existing read-weighted pollen dataset comparisons.
+    Includes all retained reference records and matching plant-name tables.
+    Performs no DNA alignment or external network access at startup.
+    This is an application, not an installable R package.
+Depends: R (>= 4.1.0)
+Imports: shiny (>= 1.8.0), ggplot2 (>= 3.5.0), data.table (>= 1.15.0)
+Encoding: UTF-8

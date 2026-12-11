@@ -1,0 +1,49 @@
+:root { --ink:#181818; --cream:#FAF9F3; --blue:#0279EE; --green:#52751a; --line:#d8d6cd; }
+body { font-family:"Liberation Sans",Arial,sans-serif; color:var(--ink); background:var(--cream); line-height:1.55; }
+.container-fluid { max-width:1380px; padding:0 32px 48px; }
+.portal-header { padding:32px 0 22px; display:flex; align-items:center; justify-content:space-between; gap:36px; }
+.header-text { min-width:0; }
+.header-logo { height:110px; width:auto; flex:0 0 auto; display:block; }
+.eyebrow { color:var(--green); font-size:12px; letter-spacing:2px; font-weight:700; margin-bottom:10px; }
+h1 { font-weight:700; font-size:36px; letter-spacing:-.8px; margin:0 0 12px; }
+h2 { font-weight:700; font-size:27px; margin-top:28px; }
+h3 { font-size:21px; font-weight:600; margin-top:26px; }
+.intro { font-size:18px; max-width:850px; color:#454545; }
+.nav-tabs { border-bottom:1px solid var(--line); margin:0 0 24px; display:flex; flex-wrap:wrap; gap:4px; }
+.nav-tabs>li>a { color:#333; border:0; border-bottom:3px solid transparent; background:transparent; padding:12px 18px; }
+.nav-tabs>li.active>a,.nav-tabs>li.active>a:hover,.nav-tabs>li.active>a:focus { border:0; border-bottom:3px solid var(--blue); background:transparent; color:#005ebd; font-weight:700; }
+.download-card { border:1px solid var(--line); background:white; border-radius:12px; padding:16px 24px 24px; margin:16px 0; }
+.download-card h3 { margin-top:8px; }
+.version-label { display:inline-block; color:var(--green); background:#f0f4e7; border-radius:4px; padding:4px 9px; font-weight:700; }
+.btn { border-radius:6px; padding:9px 13px; margin:4px 6px 4px 0; white-space:normal; }
+.btn-primary { background:#0066c9; border-color:#0066c9; }
+.btn-primary:hover { background:#004f9e; }
+.filter-panel { background:#ECE9E2; border-radius:8px; padding:16px 20px 8px; margin:18px 0; }
+.table-scroll { max-width:100%; overflow-x:auto; margin:16px 0; }
+.table-scroll table { font-size:.92em; background:white; }
+.table>thead>tr>th { border-bottom:2px solid var(--line); color:#333; }
+.table-striped>tbody>tr:nth-of-type(odd) { background:#f4f3ee; }
+details { margin:18px 0; }
+summary { cursor:pointer; color:#005ebd; font-weight:600; }
+details[open]>summary { margin-bottom:14px; }
+.help-block { color:#515151; max-width:950px; }
+.reading-note { border-left:3px solid var(--green); padding:7px 12px; background:#f0f4e7; width:fit-content; }
+.dataset-intro { max-width:980px; padding-left:23px; }
+.dataset-intro li { margin:8px 0; }
+.shiny-input-container:not(.shiny-input-container-inline) { max-width:100%; }
+a:focus,button:focus,input:focus,select:focus,summary:focus { outline:2px solid #0066c9!important; outline-offset:3px; }
+@media(max-width:767px) { .container-fluid { padding:0 16px 32px; } h1 { font-size:29px; } .nav-tabs>li>a { padding:10px 9px; } .portal-header { padding-top:24px; } .header-logo { height:96px; } }
+/* Database history and methods */
+.search-term { font-family:"Liberation Mono",Menlo,Consolas,monospace; font-size:.88em; background:#f4f3ee; border:1px solid var(--line); border-radius:6px; padding:10px 12px; white-space:pre-wrap; word-break:break-all; max-width:980px; }
+.primer-list li, .citation-list li { margin:6px 0; }
+.primer-list li { font-family:"Liberation Mono",Menlo,Consolas,monospace; }
+.history-note { max-width:980px; color:#454545; }
+/* Read changes database-step list */
+.steps-title { font-weight:600; margin-bottom:4px; }
+.step-list { max-width:980px; margin:4px 0 18px; padding-left:23px; }
+.step-list li { margin:3px 0; }
+/* Sortable tables */
+.table-scroll th { cursor:pointer; user-select:none; }
+.table-scroll th:hover { color:#005ebd; }
+.table-scroll th[aria-sort="ascending"]::after { content:" ▲"; font-size:.8em; }
+.table-scroll th[aria-sort="descending"]::after { content:" ▼"; font-size:.8em; }

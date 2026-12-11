@@ -1,0 +1,3 @@
+"role"	"filename"	"bytes"	"md5"	"sha256"	"source_mtime_utc"
+"Raw barcode audit"	"flagged_barcodes_table.tsv"	7785263	"1bc3cdf0192440cef807a306f92a047f"	"4490ca5c872325e4b958dc528c8abd63794c250530b8edfe9a8fe17f9890e9d7"	"2026-12-09 12:45:09 UTC"
+"Corrected three-dataset weighted classifications"	"bee_reads_by_stage_centroid.tsv.gz"	12037024	"39b76f8c43bd361508c571c1fe169790"	"6f6835970dff89e8c136d50ae739887acbfbf00502121e753c1d6baf657fec41"	"2026-12-10 21:13:18 UTC"

@@ -1,0 +1,7 @@
+Database	File	Sequences	Genus labels	Bytes	SHA256
+MCPlantITS1.1	MCPlantITS1.1_sequences.fasta.gz	59665	2806	1460763	2c10e8411e9acabe68e5d24b19fc2f623b8abf029704bf31916089ebd8181138
+MCPlantITS1.1	MCPlantITS1.1_plant_names.tsv.gz	59665	2806	608480	b80725d39694878501d104bce64ed1a4aa4cc9faf4126f02632ae3db1b7a8151
+MCPlantITS2.1	MCPlantITS2.1_sequences.fasta.gz	37365	1807	821350	a7cd71683c27f625898fa8eabb4c150b829ee6edf2f5b45e9069fbec053241db
+MCPlantITS2.1	MCPlantITS2.1_plant_names.tsv.gz	37365	1807	371753	600af24c5404ce62dca9df077bddecbcf32467dd3fee13d46675c03e29a5027a
+Source record history	original_record_history.tsv.gz	105468		896034	ba54ae50c6dccb91c4b60fc03f3c6644b3973150e0bb3c8e9de7c852c50cb1b7
+Download guide	README.txt			622	a15430b18a3ce2628cf17ee080138b38ec1ce4e4af0c4e0839a28ee3824d2541
